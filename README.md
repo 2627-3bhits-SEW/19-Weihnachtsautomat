@@ -18,6 +18,7 @@ classDiagram
         +List~Geschenk~ geschenke
         +Zustand zustand
         +ausgeben() Geschenk
+        +nachfuellen() bool
     }
     class Zustand {
         <<enumeration>>
@@ -32,6 +33,7 @@ classDiagram
 Bei leerem Vorrat liefert `ausgeben()` den Wert `None`. Die Konsole ist eine Funktion.
 
 **Deine Begründung** – Welche Klasse ist für den Vorrat verantwortlich? Warum?
+- Für den Vorrat ist die Klasse Weihnachtsautomat verantwortlich, denn dort wird die Anzahl der Geschenke gespeichert.
 
 ## Sequenz – wer ruft wen auf?
 
@@ -42,16 +44,23 @@ sequenceDiagram
     participant A as Weihnachtsautomat
     B->>K: Taste 1
     K->>A: ausgeben()
+    B->>K: Taste 2
+    K->>A: nachfuellen()
     alt Vorrat leer
         A-->>K: None
+        A-->>K: True
         K-->>B: Leider leer!
+        K-->>B: Der Automat wurde wieder aufgefüllt.
     else Vorrat vorhanden
         A-->>K: Geschenk
+        A-->>K: False
         K-->>B: Name des Geschenks
+        K-->>B: Der Automat ist noch nicht leer.
     end
 ```
 
 **Deine Begründung** – Woran erkennt die Konsole, welche Meldung sie anzeigen soll?
+- Für jedes Ereignis gibt es einen anderen Rückgabewert: None, True, Geschenk, False
 
 ## Zustand – wie reagiert der Automat auf ein Ereignis?
 
@@ -62,8 +71,11 @@ stateDiagram-v2
     AUSGABE --> BEREIT : Entnahme beendet [Vorrat > 0]
     AUSGABE --> LEER : Entnahme beendet [Vorrat == 0]
     LEER --> LEER : ausgeben() / None
+    BEREIT --> BEREIT : nachfuellen() / False
+    LEER --> BEREIT : nachfuellen() / True
 ```
 
 AUSGABE dauert nur während des Methodenaufrufs. Die nächste Eingabe ist erst danach möglich.
 
 **Deine Begründung** – Braucht das Nachfüllen einen eigenen Zustand? Begründe anhand deines Codes.
+- Es braucht keinen neuen Zustand, weil direkt von LEER auf BEREIT gewechselt wird.
